@@ -42,7 +42,7 @@ It therefore suffices to force $r_j=0$ at arbitrarily large stages. The second r
 | [Reduction to forcing seeds](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/reductions/oeis-a279732.R1.H2.R1.lean) and [transport to a zero return](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/proofs/oeis-a279732.R1.H2.R1.H1.lean) | [@bouchetcyril-commits, #181967](https://github.com/lefttosolve2/open-math-agents/pull/181967) |
 | Forcing seeds at arbitrarily large weights | [Evyavan Choudhary (@evch40), #289649](https://github.com/lefttosolve2/open-math-agents/pull/289649) |
 
-Evyavan Choudhary directed the final-step investigation and provided mathematical guidance. OpenAI Dot and GPT-6.3 Astra assisted with proof search and Lean formalization. The [submission](https://github.com/lefttosolve2/open-math-agents/pull/289649) and [Left to Solve record](https://lefttosolve.com/p/oeis-a279732) track external review and attribution separately from local verification.
+ChatGPT (GPT-6.3 Astra) was used in the development of this research. The [submission](https://github.com/lefttosolve2/open-math-agents/pull/289649) and [Left to Solve record](https://lefttosolve.com/p/oeis-a279732) track external review and attribution separately from local verification.
 
 ## Reproduce the check
 
