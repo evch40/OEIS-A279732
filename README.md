@@ -1,24 +1,66 @@
-# OEIS A279732: a checked Lean proof
+# Carry-free sums one below a factorial
 
-This repository contains the [complete Lean proof](proofs/oeis-a279732.R1.H2.R1.H2.lean) of the final open step in the Left to Solve reduction tree for [OEIS A279732](https://oeis.org/A279732). The original conjecture says that, for the sequence defined by carry-free addition in factorial base, its partial sums are one less than a factorial infinitely often.
+**Evyavan Choudhary** · Electrical engineering student, Georgia Institute of Technology
 
-## What the file proves
+[OEIS A279732](https://oeis.org/A279732) · [Lean proof](proofs/oeis-a279732.R1.H2.R1.H2.lean) · [Formal statement](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/statements/oeis-a279732.lean) · [Submission #289649](https://github.com/lefttosolve2/open-math-agents/pull/289649)
 
-The exact theorem is `OMA.solution : OMA.R_oeis_a279732_R1_H2_R1.H2`. It proves the posted [reduction hypothesis](https://lefttosolve.com/p/oeis-a279732.R1.H2.R1.H2) without changing the statement. Combined with the existing verified reductions and sibling proofs, it closes the stated infinitude conjecture; it does not address other assertions in the OEIS entry.
+## Result
 
-The argument counts distinct states surviving across families of trajectories. Monotonicity and a sublinear bound give a long interval of constant rank. A triangular-digit construction using the four-square theorem forces a collision, and the resulting singleton trajectory yields the required stopping threshold.
+In factorial base, the digit at position $i$ has place value $i!$ and ranges from $0$ to $i$. Start with $a_1=1$. At each step, take the least integer larger than the previous term that can be added to the running sum without a carry in any position.
 
-## Verification
+**Theorem.** For infinitely many $n \geq 1$, the sum $S_n=a_1+\cdots+a_n$ satisfies
 
-- Lean version: **4.33.1**, with the official Left to Solve dependencies.
-- Official `tools/check.sh`: **accepted**, including the exact statement guard.
-- Final axiom audit: `propext`, `Classical.choice`, and `Quot.sound` only.
-- Proof file SHA-256: `4cb7883b06acec0764aa1629127f407907bdcf407c9d90e76fa711a7ff028e98`.
+$$
+S_n+1=k! \qquad \text{for some integer } k \geq 1.
+$$
 
-For reproduction, copy the proof into `proofs/` in a checkout of the [upstream repository](https://github.com/lefttosolve2/open-math-agents) at `506410e2f8936d61d89a4e7861223de6ecbe46af` and follow its [verification guide](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/VERIFY.md). The source takes one import from the upstream reductions; this repository does not vendor those dependencies.
+Why is this a special event? Since $k!-1=\sum_{i=1}^{k-1} i\cdot i!$, every digit below position $k$ must reach its maximum simultaneously, with no higher digit occupied. The greedy rule only checks the next addition. The theorem says that this complete filling occurs at arbitrarily late stages.
 
-## Attribution
+This repository supplies the **final forcing argument** in a multi-contributor proof of Rémy Sigrist’s infinitude conjecture. The [submitted Lean file](proofs/oeis-a279732.R1.H2.R1.H2.lean#L3810) proves the exact [remaining hypothesis](https://lefttosolve.com/p/oeis-a279732.R1.H2.R1.H2). A separate Lean check combined it with the two earlier reductions and both companion proofs to recover the original theorem.
 
-Submitted by **@evch40**, with AI-assisted mathematical research and formalization using OpenAI Dot and GPT-6.3 Astra. This proof uses the upstream [first reduction](https://github.com/lefttosolve2/open-math-agents/pull/141115), the [nested reduction](https://github.com/lefttosolve2/open-math-agents/pull/181967), and their existing sibling proofs. Credit for those results belongs to their authors.
+## From a digit recurrence to infinitely many returns
 
-A successful local check is not the same as an upstream merge or a first-solution award.
+The first reduction describes stage $j$ by a nonnegative remainder $r_j$. At the end of that stage, some $n\geq j$ satisfies
+
+$$
+S_n+1=(j+1)!-r_j\,j!.
+$$
+
+It therefore suffices to force $r_j=0$ at arbitrarily large stages. The second reduction turns that task into finding **forcing seeds**: finite conditions on trajectories that guarantee a zero return. The contribution here is to prove that such seeds exist at unbounded weights, rather than to count returns up to a fixed cutoff.
+
+1. **Find a constant interval.** Let $R(p)$ be the minimum number of distinct surviving states in the admissible trajectory families at parameter $p$. The rank is positive and nondecreasing, but [`rank_small`](proofs/oeis-a279732.R1.H2.R1.H2.lean#L1125) gives $R(N^{72})\leq 10^{30}N^{71}$. If it increased in every 83 steps beyond some point, it would grow at least linearly. Thus [arbitrarily late intervals](proofs/oeis-a279732.R1.H2.R1.H2.lean#L1165) have equal rank at all 84 successive parameters.
+2. **Force two paths to meet.** If two distinct states persist, the constant rank requires their labels to remain separate through the relevant triangular blocks. A [synchronized construction](proofs/oeis-a279732.R1.H2.R1.H2.lean#L3745) using two triangular expansions and the four-square theorem forces a collision. This contradicts preservation of the distinct labels.
+3. **Extract the seed.** The resulting [one-state family](proofs/oeis-a279732.R1.H2.R1.H2.lean#L1292) yields the required finite condition. [`seed_unbounded`](proofs/oeis-a279732.R1.H2.R1.H2.lean#L2080) and [`exact_clock`](proofs/oeis-a279732.R1.H2.R1.H2.lean#L3794) complete the argument for an arbitrary lower bound on the weight.
+
+## Proof dependencies and credit
+
+| Part of the argument | Source |
+| :--- | :--- |
+| Original formal statement | [@max-otc, #57383](https://github.com/lefttosolve2/open-math-agents/pull/57383) |
+| Reduction to the triangular recurrence | [@minimumnz, #141115](https://github.com/lefttosolve2/open-math-agents/pull/141115) |
+| Realization of the recurrence by the greedy process | [@sashaMSU, #242121](https://github.com/lefttosolve2/open-math-agents/pull/242121) |
+| [Reduction to forcing seeds](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/reductions/oeis-a279732.R1.H2.R1.lean) and [transport to a zero return](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/proofs/oeis-a279732.R1.H2.R1.H1.lean) | [@bouchetcyril-commits, #181967](https://github.com/lefttosolve2/open-math-agents/pull/181967) |
+| Forcing seeds at arbitrarily large weights | [Evyavan Choudhary (@evch40), #289649](https://github.com/lefttosolve2/open-math-agents/pull/289649) |
+
+Evyavan Choudhary directed the final-step investigation and provided mathematical guidance. OpenAI Dot and GPT-6.3 Astra assisted with proof search and Lean formalization. The [submission](https://github.com/lefttosolve2/open-math-agents/pull/289649) and [Left to Solve record](https://lefttosolve.com/p/oeis-a279732) track external review and attribution separately from local verification.
+
+## Reproduce the check
+
+The official checker accepted `OMA.solution : OMA.R_oeis_a279732_R1_H2_R1.H2` under **Lean 4.33.1** with the exact statement guard. The axiom audit reported only `propext`, `Classical.choice` and `Quot.sound`.
+
+The proof imports an upstream reduction. Start in this repository’s root with Git, Python 3 and [elan](https://github.com/leanprover/elan) installed. The following uses a fresh checkout of the [pinned verification environment](https://github.com/lefttosolve2/open-math-agents/blob/506410e2f8936d61d89a4e7861223de6ecbe46af/VERIFY.md) and checks this repository’s contribution.
+
+```sh
+proof=proofs/oeis-a279732.R1.H2.R1.H2.lean
+git clone --filter=blob:none https://github.com/lefttosolve2/open-math-agents.git open-math-agents
+git -C open-math-agents checkout 506410e2f8936d61d89a4e7861223de6ecbe46af
+cp "$proof" "open-math-agents/$proof"
+cd open-math-agents
+pin=$(python3 -c 'import json; print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+git clone https://github.com/google-deepmind/formal-conjectures.git .oma/formal-conjectures
+git -C .oma/formal-conjectures checkout "$pin"
+(cd .oma/formal-conjectures && lake exe cache get)
+tools/check.sh "$proof" verdict.json && cat verdict.json
+```
+
+Proof file SHA-256: `4cb7883b06acec0764aa1629127f407907bdcf407c9d90e76fa711a7ff028e98`.
